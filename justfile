@@ -14,6 +14,10 @@ default:
 test:
     ./scripts/test.sh
 
+# Build the HTML documentation and fail on Sphinx warnings
+docs:
+    uv run --locked sphinx-build -W -b html docs docs/_build/html
+
 # ruff format --check, ruff check, ty check
 lint:
     ./scripts/lint.sh
