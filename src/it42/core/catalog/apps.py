@@ -7,4 +7,4 @@ class CatalogConfig(AppConfig):
     verbose_name = "Catalog"
 
     def ready(self) -> None:
-        from . import handlers  # noqa: F401 (registers event handlers)
+        from . import handlers, matching  # noqa: F401 (registers event handlers)

@@ -1,5 +1,5 @@
 {% extends "core/public_base.html" %}
-{% load it42 %}
+{% load it42 static %}
 {% block blobs %} it-blobs-home{% endblock %}
 {% block content %}
 <section class="it-hero">
@@ -16,6 +16,13 @@
     {% endif %}
   </div>
 </section>
+
+{% if matches or match_pending %}
+<div id="recommendations" aria-live="polite"{% if match_pending %} data-url="{% url 'recommended_calls' %}"{% endif %}>
+  {% include "core/catalog/_recommendations.html" %}
+</div>
+{% if match_pending %}<script defer src="{% static 'it42/recommendations.js' %}"></script>{% endif %}
+{% endif %}
 
 <section class="it-container it-funders" data-reveal aria-labelledby="funders-title">
   <h2 class="it-rule-title" id="funders-title"><span>Used by Swedish research organizations</span></h2>

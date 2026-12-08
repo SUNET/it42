@@ -37,3 +37,8 @@ SAML_CONFIG = build_saml_config(
 ORCID_API_URL = env("ORCID_API_URL", "https://pub.orcid.org/v3.0")
 ORCID_TIMEOUT = 15
 ORCID_MAX_WORKS = 300
+
+# Only the matching worker receives the API credential.
+GRANT_MATCHING_ENABLED = env("GRANT_MATCHING_ENABLED", "0") == "1"
+GRANT_MATCHING_KEY = env("LITERENARE_API_KEYS", "")
+GRANT_MATCHING_VERSION = env("GRANT_MATCHING_VERSION", "1")

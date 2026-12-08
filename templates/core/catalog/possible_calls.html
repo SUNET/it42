@@ -1,0 +1,21 @@
+{% extends "core/app_base.html" %}
+{% load static %}
+{% block title %}Possible calls · {{ SITE_NAME }}{% endblock %}
+{% block layout_css %}
+<link rel="stylesheet" href="{% static 'it42/site.css' %}">
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'it42/possible-calls.css' %}">
+{% endblock %}
+{% block crumbs %}<li><a href="{% url 'calls' %}">Open calls</a></li><li aria-current="page">Possible calls</li>{% endblock %}
+{% block content %}
+<div class="it-possible-calls">
+  <header class="it-possible-head">
+    <h1>Possible calls</h1>
+    <p>Open calls that match your research profile, with the closest matches first.</p>
+  </header>
+  <div id="recommendations" aria-live="polite"{% if match_pending %} data-url="{% url 'possible_calls' %}?fragment=1"{% endif %}>
+    {% include "core/catalog/_possible_results.html" %}
+  </div>
+</div>
+{% if match_pending %}<script defer src="{% static 'it42/recommendations.js' %}"></script>{% endif %}
+{% endblock %}

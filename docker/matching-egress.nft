@@ -1,0 +1,9 @@
+# The dedicated Literenare egress bridge may forward only model traffic over wg0.
+# If the WireGuard route disappears, drop packets before they reach another uplink.
+table inet it42_matching {
+    chain forward {
+        type filter hook forward priority -10; policy accept;
+        iifname "br-it42-jev" oifname "wg0" ip daddr 10.42.0.2 tcp dport 11434 accept
+        iifname "br-it42-jev" drop
+    }
+}

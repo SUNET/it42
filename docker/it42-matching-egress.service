@@ -1,0 +1,11 @@
+[Unit]
+Description=Restrict IT42 model requests to WireGuard
+Before=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/it42-matching-egress.nft
+
+[Install]
+WantedBy=multi-user.target

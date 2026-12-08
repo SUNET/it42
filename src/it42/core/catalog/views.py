@@ -4,18 +4,22 @@ from pathlib import Path
 
 import markdown
 from django.conf import settings
+from django.contrib.auth.decorators import login_required
 from django.db.models import Q, QuerySet
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
+from django.views.decorators.cache import never_cache
 
 from it42.common.formschema import is_layout
 from it42.common.statuses import ENDED_BEFORE_REVIEW
 from it42.core.applications.models import ApplicationCopy, ApplicationDraft
 
+from .matching import suggestions
 from .models import PublicGrant
 
 # Calls closing within this many days are "closing soon"; published within NEW_DAYS, "new".
+HOME_MATCH_LIMIT = 4
 CLOSING_SOON_DAYS = 14
 NEW_DAYS = 7
 # Static text pages: templates/core/pages/<slug>.md (Markdown with Meta-Data headers).
@@ -47,8 +51,48 @@ def funders() -> list[dict[str, str]]:
     ]
 
 
+@never_cache
 def home(request: HttpRequest) -> HttpResponse:
-    return render(request, "core/home.html", {"grants": open_grants()[:4], "funders": funders()})
+    matches, pending = (
+        suggestions(request.user.pk) if request.user.is_authenticated else ([], False)
+    )
+    return render(
+        request,
+        "core/home.html",
+        {
+            "grants": open_grants()[:4],
+            "funders": funders(),
+            "matches": matches[:HOME_MATCH_LIMIT],
+            "match_pending": pending,
+        },
+    )
+
+
+@login_required
+@never_cache
+def recommended_calls(request: HttpRequest) -> HttpResponse:
+    """Return only the current session's recommendations for the home page."""
+    assert request.user.is_authenticated  # noqa: S101 (login_required)
+    matches, pending = suggestions(request.user.pk)
+    response = render(
+        request, "core/catalog/_recommendations.html", {"matches": matches[:HOME_MATCH_LIMIT]}
+    )
+    response["X-Match-Pending"] = "1" if pending else "0"
+    return response
+
+
+@login_required
+@never_cache
+def possible_calls(request: HttpRequest) -> HttpResponse:
+    """Show this applicant's complete ranking, including results arriving after page load."""
+    assert request.user.is_authenticated  # noqa: S101 (login_required)
+    matches, pending = suggestions(request.user.pk)
+    template = "core/catalog/possible_calls.html"
+    if request.GET.get("fragment") == "1":
+        template = "core/catalog/_possible_results.html"
+    response = render(request, template, {"matches": matches, "match_pending": pending})
+    response["X-Match-Pending"] = "1" if pending else "0"
+    return response
 
 
 def calls(request: HttpRequest) -> HttpResponse:

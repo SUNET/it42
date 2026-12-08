@@ -1,0 +1,10 @@
+{% if matches %}
+  <h2 class="it-possible-count">{{ matches|length }} matching call{{ matches|length|pluralize }}</h2>
+  <ul class="it-grant-grid">
+    {% for grant in matches %}<li>{% include "core/catalog/_card.html" %}</li>{% endfor %}
+  </ul>
+{% elif match_pending %}
+  <p>Checking open calls against your research profile… <a href="{% url 'possible_calls' %}">Refresh results</a></p>
+{% else %}
+  <p>No matching calls right now. <a href="{% url 'calls' %}">Browse all open calls</a> or <a href="{% url 'profile' %}">update your research profile</a>.</p>
+{% endif %}

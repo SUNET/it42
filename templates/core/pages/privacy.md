@@ -24,6 +24,7 @@ This page explains how IT42 handles your personal data. It covers it42.vr, where
 ## Why we use it
 
 - To let you sign in and use IT42.
+- To suggest open calls on your home page. Our matching service processes your research biography, areas, academic title, and selected academic CV details with a model reached over a private connection. Core saves the ranking for you. The suggestions do not affect funding decisions.
 - To send your application to the funder you apply to.
 - To show you where each application is.
 - To keep IT42 secure and fix problems.

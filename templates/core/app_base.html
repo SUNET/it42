@@ -21,6 +21,7 @@ overlay is open).
       <h2 class="it-sidebar-section">Open calls</h2>
       <ul class="it-sidebar-list">
         <li><a class="it-sidebar-item" href="{% url 'calls' %}">{% icon "storefront" %}<span class="it-sidebar-label">Open calls</span></a></li>
+        <li><a class="it-sidebar-item" href="{% url 'possible_calls' %}"{% if active == 'possible_calls' %} aria-current="page"{% endif %}>{% icon "sparkle" %}<span class="it-sidebar-label">Possible calls</span></a></li>
       </ul>
       <h2 class="it-sidebar-section">Grants</h2>
       <ul class="it-sidebar-list">

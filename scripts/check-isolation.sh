@@ -73,6 +73,16 @@ done
 check_tcp ro-web blocked rabbitmq:5672
 check_tcp ro-worker blocked core-web:8000 o1-web:8000 o2-web:8000
 
+# The matching overlay gives only its worker a route to the API.
+if dc config --services | grep -Fx core-match >/dev/null; then
+    check_tcp core-match open core-db:5432 literenare:8080
+    check_tcp core-match blocked rabbitmq:5672 o1-db:5432 ro-db:5432
+    check_tcp literenare blocked core-db:5432 rabbitmq:5672
+    for service in $(dc config --services | grep -E '(-web|-worker|-orcid)$'); do
+        check_tcp "$service" blocked literenare:8080
+    done
+fi
+
 section "2. Credentials"
 secrets_of() {  # zone files... -> one secret value per line
     for file in "$@"; do

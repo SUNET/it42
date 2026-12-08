@@ -1,0 +1,15 @@
+{% if matches %}
+<section class="it-section" aria-labelledby="recommendations-title">
+  <h2 class="it-heading" id="recommendations-title">Calls you may be interested in</h2>
+  <ul class="it-container it-call-rows">
+    {% for grant in matches %}
+      <li>
+        <span class="it-call-date">Closes {{ grant.deadline|date:"j M Y" }}</span>
+        <a class="it-call-title" href="{% url 'grant_detail' grant.org_slug grant.grant_public_id %}">{{ grant.title }}</a>
+        <span class="it-chip">{{ grant.org_name }}</span>
+      </li>
+    {% endfor %}
+  </ul>
+  <a class="it-link" href="{% url 'possible_calls' %}">See all possible calls</a>
+</section>
+{% endif %}

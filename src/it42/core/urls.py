@@ -8,6 +8,8 @@ from it42.core.profiles import views as profiles
 
 urlpatterns = [
     path("", catalog.home, name="home"),
+    path("my/possible-calls/", catalog.possible_calls, name="possible_calls"),
+    path("my/recommended-calls/", catalog.recommended_calls, name="recommended_calls"),
     path("calls/", catalog.calls, name="calls"),
     path("pages/<slug:slug>/", catalog.text_page, name="text_page"),
     path("grants/<slug:org_slug>/<uuid:grant_id>/", catalog.grant_detail, name="grant_detail"),

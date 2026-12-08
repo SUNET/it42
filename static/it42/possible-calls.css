@@ -1,0 +1,8 @@
+/* Give the catalogue cards room to wrap long call titles beside the applicant sidebar. */
+.it-possible-calls { width: 100%; max-width: 1120px; margin-inline: auto; }
+.it-possible-head { margin-bottom: 28px; padding-block: 16px 24px; border-bottom: 1px solid var(--it-black-10); }
+.it-possible-head h1 { margin: 0 0 8px; font-size: clamp(2rem, 4vw, 3rem); font-weight: 600; letter-spacing: -.035em; }
+.it-possible-head p { margin: 0; color: var(--it-black-60); }
+.it-possible-count { margin: 0 0 16px; font-size: 1.15rem; font-weight: 600; }
+.it-possible-calls .it-grant-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); }
+.it-possible-calls .it-grant-desc { flex: none; }

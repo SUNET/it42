@@ -1,0 +1,47 @@
+# Opt-in Core matching. The sibling checkout supplies the API and its JeV credential.
+services:
+  core-web:
+    environment:
+      GRANT_MATCHING_ENABLED: ${GRANT_MATCHING_ENABLED:-1}
+      GRANT_MATCHING_VERSION: ${GRANT_MATCHING_VERSION:-1}
+
+  core-match:
+    image: ${IT42_MATCH_WORKER_IMAGE:-it42-app:dev}
+    command: ["python", "manage.py", "run_grant_matches"]
+    restart: unless-stopped
+    env_file: [env/core.env, env/core-match.env]
+    environment:
+      GRANT_MATCHING_ENABLED: "1"
+      GRANT_MATCHING_VERSION: ${GRANT_MATCHING_VERSION:-1}
+      IT42_DOMAIN: ${IT42_DOMAIN:-it42.vr}
+    depends_on:
+      core-web: {condition: service_healthy}
+    volumes: [./config/research_orgs.toml:/app/config/research_orgs.toml:ro]
+    networks: [core_net, matching]
+    healthcheck:
+      test: ["CMD-SHELL", "test $$(( $$(date +%s) - $$(stat -c %Y /tmp/match.alive) )) -lt 150"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  literenare:
+    build: ${LITERENARE_SOURCE:-../literenare}
+    image: ${LITERENARE_IMAGE:-literenare:local}
+    env_file: ["${LITERENARE_ENV_FILE:-../literenare/.env}", env/core-match.env]
+    command:
+      - sh
+      - -ec
+      - 'test -n "$${LITERENARE_API_KEYS}" && exec granian --interface asgi --factory app.main:create_app'
+    environment:
+      JEV_BASE_URL: ${MATCH_JEV_URL:-http://10.42.0.2:11434/v1}
+      JEV_PROTOCOL: systemone
+      JEV_MODEL: ${MATCH_JEV_MODEL:-nimble-v3:latest}
+    restart: unless-stopped
+    networks: [matching, jev_egress]
+
+networks:
+  matching: {internal: true}
+  jev_egress:
+    driver_opts:
+      com.docker.network.bridge.name: br-it42-jev
+      com.docker.network.driver.mtu: "1420"
